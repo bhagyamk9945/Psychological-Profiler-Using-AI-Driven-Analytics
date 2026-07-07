@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+
+{% block title %}Analysis History - AI Profiler{% endblock %}
+
+{% block content %}
+<a href="/" class="back-link">← Back to Home</a>
+
+<div class="glass form-container" style="max-width: 1000px;">
+    <header style="margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-heading); font-size: 2rem; margin-bottom: 0.5rem;">Analysis History</h2>
+        <p style="color: var(--text-muted);">View past analysis records stored in the database.</p>
+    </header>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; color: var(--text-main);">
+            <thead>
+                <tr style="border-bottom: 1px solid var(--glass-border); text-align: left;">
+                    <th style="padding: 1rem;">ID</th>
+                    <th style="padding: 1rem;">Timestamp</th>
+                    <th style="padding: 1rem;">Type</th>
+                    <th style="padding: 1rem;">Input Summary</th>
+                    <th style="padding: 1rem;">Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profile in profiles %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1rem; color: var(--text-muted);">#{{ profile.id }}</td>
+                    <td style="padding: 1rem;">{{ profile.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td style="padding: 1rem;">
+                        <span style="
+                            padding: 0.25rem 0.75rem; 
+                            border-radius: 999px; 
+                            font-size: 0.85rem; 
+                            background: rgba(79, 70, 229, 0.2); 
+                            color: #818cf8;">
+                            {{ profile.input_type|title }}
+                        </span>
+                    </td>
+                    <td style="padding: 1rem; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted);">
+                        {{ profile.input_data }}
+                    </td>
+                    <td style="padding: 1rem; font-family: monospace; font-size: 0.9em; width: 300px;">
+                        <div style="max-height: 60px; overflow-y: auto;">
+                            {{ profile.prediction_results }}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="padding: 2rem; text-align: center; color: var(--text-muted);">No records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

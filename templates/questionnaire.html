@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+
+{% block title %}Questionnaire - AI Profiler{% endblock %}
+
+{% block content %}
+<a href="/" class="back-link">← Back to Home</a>
+
+<div class="glass form-container" style="max-width: 800px;">
+    <header style="margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-heading); font-size: 2rem; margin-bottom: 0.5rem;">Personality Questionnaire</h2>
+        <p style="color: var(--text-muted);">Rate the following statements from 1 (Strongly Disagree) to 5 (Strongly Agree).</p>
+    </header>
+
+    <form method="post" action="/questionnaire">
+        <div class="qa-grid">
+            {% for i in range(1, 11) %}
+            <div class="input-group qa-item">
+                <label for="q{{ i }}">Q{{ i }}</label>
+                <input type="number" id="q{{ i }}" name="q{{ i }}" min="1" max="5" required style="width: 80px;">
+                <span class="qa-text" style="color: var(--text-muted); font-size: 0.9em;">
+                    {% if i % 2 == 0 %}
+                        I often feel comfortable around others.
+                    {% else %}
+                        I enjoy new experiences and challenges.
+                    {% endif %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top: 2rem;">Analyze Responses</button>
+    </form>
+</div>
+{% endblock %}

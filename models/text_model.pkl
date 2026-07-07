@@ -1,0 +1,22 @@
+# train_text_model.py
+import pickle
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+
+texts = [
+    "I love talking to people and making friends",
+    "I enjoy being alone and reading books",
+    "I plan things ahead and stay organized",
+    "I act on impulse and decide quickly"
+]
+
+labels = ["Extrovert", "Introvert", "Conscientious", "Impulsive"]
+
+vectorizer = TfidfVectorizer()
+X = vectorizer.fit_transform(texts)
+
+model = LogisticRegression()
+model.fit(X, labels)
+
+with open("models/text_model.pkl", "wb") as f:
+    pickle.dump((vectorizer, model), f)

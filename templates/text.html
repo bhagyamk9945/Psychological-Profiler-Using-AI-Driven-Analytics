@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+
+{% block title %}Text Analysis - AI Profiler{% endblock %}
+
+{% block content %}
+<a href="/" class="back-link">← Back to Home</a>
+
+<div class="glass form-container">
+    <header style="margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-heading); font-size: 2rem; margin-bottom: 0.5rem;">Text Analysis</h2>
+        <p style="color: var(--text-muted);">enter a sample of text to analyze personality traits.</p>
+    </header>
+
+    <form method="post" action="/text">
+        <div class="input-group">
+            <label for="user_text">Your Text Sample</label>
+            <textarea id="user_text" name="user_text" placeholder="I feel like..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Analyze Personality</button>
+    </form>
+</div>
+{% endblock %}

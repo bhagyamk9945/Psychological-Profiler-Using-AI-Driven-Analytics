@@ -1,0 +1,155 @@
+{% extends "layout.html" %}
+
+{% block title %}Analysis Result - AI Profiler{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<a href="/" class="back-link">← Try Another Analysis</a>
+
+<div class="glass form-container" style="text-align: center;">
+    <h2 style="font-family: var(--font-heading); font-size: 2rem; margin-bottom: 2rem;">Analysis Result</h2>
+    
+    <div class="result-box" style="margin-bottom: 2rem; font-size: 1.25rem;">
+        <span id="text-result" style="color: var(--text-main);">Analyzing...</span>
+    </div>
+
+    <div id="chart-container" style="display: none; height: 400px; width: 100%; position: relative;">
+        <canvas id="oceanChart"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const resultData = {{ result | tojson }};
+    const textResult = document.getElementById('text-result');
+    const chartContainer = document.getElementById('chart-container');
+    let chartInstance = null;
+
+    if (typeof resultData === 'object' && 'Openness' in resultData) {
+        // It's the OCEAN dictionary
+        textResult.innerText = "Here is your personality profile:";
+        chartContainer.style.display = 'block';
+
+        const ctx = document.getElementById('oceanChart').getContext('2d');
+        
+        // Chart.js global config for dark mode
+        Chart.defaults.color = '#ccc';
+        Chart.defaults.borderColor = 'rgba(255,255,255,0.1)';
+
+        chartInstance = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['Openness', 'Conscientiousness', 'Extraversion', 'Agreeableness', 'Neuroticism'],
+                datasets: [{
+                    label: 'Personality Traits',
+                    data: [
+                        resultData.Openness,
+                        resultData.Conscientiousness,
+                        resultData.Extraversion,
+                        resultData.Agreeableness,
+                        resultData.Neuroticism
+                    ],
+                    backgroundColor: 'rgba(79, 70, 229, 0.4)', // Primary color low opacity
+                    borderColor: '#4f46e5', // Primary color
+                    borderWidth: 3,
+                    pointBackgroundColor: '#ec4899', // Secondary color
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#ec4899'
+                }]
+            },
+            options: {
+                scales: {
+                    r: {
+                        angleLines: { display: true, color: 'rgba(255,255,255,0.1)' },
+                        grid: { color: 'rgba(255,255,255,0.1)' },
+                        pointLabels: {
+                            font: { size: 14, family: "'Outfit', sans-serif" },
+                            color: '#e2e8f0'
+                        },
+                        ticks: { backdropColor: 'transparent', display: false },
+                        suggestedMin: 0,
+                        suggestedMax: 1
+                    }
+                },
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { font: { family: "'Inter', sans-serif", size: 14 } }
+                    }
+                }
+            }
+        });
+    } else {
+        // It's a simple string or number (Voice/Image/Behaviour)
+        
+        let label = "Unknown";
+        let description = "";
+
+        // Check if it's likely a Behaviour result (0-4 usually maps to specific traits in some studies, or just clusters)
+        // Or if it's Voice/Image which use standard emotion mappings.
+        
+        const emotions = ['Neutral', 'Calm', 'Happy', 'Sad', 'Angry'];
+        const behaviourTraits = ['Introverted & Focused', 'Anxious & Careful', 'Extroverted & Fast', 'Relaxed & Casual', 'Detail-Oriented'];
+
+        // We need to know the context (Voice/Image vs Behaviour). 
+        // Since we don't pass 'type' to valid JSON, we infer or use a generic approach.
+        // Ideally, pass 'input_type' to the template. But for now, let's treat it generically or try to guess.
+        
+        // Actually, let's use the emotions array as default for 0-4 unless the result is behaviour string.
+        // Wait, behaviour returns a STRING "X" currently.
+        
+        if (Number.isInteger(resultData)) {
+             // Voice or Image usually returns int 0-4
+             if (resultData >= 0 && resultData < emotions.length) {
+                label = emotions[resultData];
+                const descriptions = [
+                    "You appear neutral and balanced. No strong positive or negative emotion detected.",
+                    "You seem calm, composed, and at peace.",
+                    "Radiating positivity! You seem happy and energetic.",
+                    "You appear downcast or sad. It's okay not to be okay sometimes.",
+                    "High energy detected, possibly anger or frustration."
+                ];
+                description = descriptions[resultData];
+             } else {
+                label = "Class " + resultData;
+                description = "Unrecognized classification index.";
+             }
+        } else if (typeof resultData === 'string') {
+             // Behaviour model returns "X" but we cast it to str in python.
+             // If it's a digit string "0", "1"...
+             const parsed = parseInt(resultData);
+             if (!isNaN(parsed) && parsed >= 0 && parsed < behaviourTraits.length) {
+                 label = behaviourTraits[parsed];
+                 const descriptions = [
+                    "You take your time and prefer precision over speed. Likely introverted.",
+                    "You hesitate often, possibly indicating anxiety or high conscientiousness.",
+                    "You are quick and decisive! Likely extroverted and confident.",
+                    "You have a balanced, possibly relaxed approach to interaction.",
+                    "You are extremely detailed, making few errors but moving carefully."
+                 ];
+                 description = descriptions[parsed];
+             } else {
+                 label = resultData;
+             }
+        }
+
+        // Render beautiful HTML
+        if (description) {
+            textResult.innerHTML = `
+                <div style="margin-top:2rem;">
+                    <span style="font-size: 1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px;">Analysis Result</span>
+                    <h1 style="font-size: 4rem; margin: 1rem 0; background: var(--gradient-main); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: var(--font-heading);">${label}</h1>
+                    <p style="font-size: 1.25rem; max-width: 600px; margin: 0 auto; line-height: 1.6;">${description}</p>
+                </div>
+            `;
+        } else {
+             textResult.innerText = resultData;
+        }
+    }
+</script>
+{% endblock %}

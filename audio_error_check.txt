@@ -1,0 +1,8 @@
+test_audio_error.py:10: UserWarning: PySoundFile failed. Trying audioread instead.
+  y, sr = librosa.load(path)
+e:\MCA NOTES\AI PROJECT - Copy\venv\lib\site-packages\librosa\core\audio.py:184: FutureWarning: librosa.core.audio.__audioread_load
+	Deprecated as of librosa version 0.10.0.
+	It will be removed in librosa version 1.0.
+  y, sr_native = __audioread_load(path, offset, duration, dtype)
+Attempting to load non-audio file: not_an_audio.wav
+Caught expected error: 

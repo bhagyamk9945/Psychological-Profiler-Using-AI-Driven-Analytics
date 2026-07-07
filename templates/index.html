@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<header>
+    <h1>Psychological Profiler</h1>
+    <p class="subtitle">Unlock insights into personality and behaviour through advanced multi-modal analysis.</p>
+</header>
+
+<div class="features-grid">
+    <a href="{{ url_for('text_page') }}" class="glass feature-card">
+        <div class="feature-icon">📝</div>
+        <div class="feature-title">Text Analysis</div>
+        <div class="feature-desc">Analyze written content to deduce personality traits (OCEAN model).</div>
+    </a>
+
+    <a href="{{ url_for('voice_page') }}" class="glass feature-card">
+        <div class="feature-icon">🎙️</div>
+        <div class="feature-title">Voice Analysis</div>
+        <div class="feature-desc">Detect emotional states from speech patterns and tone.</div>
+    </a>
+
+    <a href="{{ url_for('image_page') }}" class="glass feature-card">
+        <div class="feature-icon">📷</div>
+        <div class="feature-title">Facial Analysis</div>
+        <div class="feature-desc">Identify micro-expressions and emotions from images.</div>
+    </a>
+
+    <a href="{{ url_for('behaviour_page') }}" class="glass feature-card">
+        <div class="feature-icon">🖱️</div>
+        <div class="feature-title">Behavioural</div>
+        <div class="feature-desc">Analyze digital interaction patterns like typing and mouse speed.</div>
+    </a>
+
+    <a href="{{ url_for('questionnaire_page') }}" class="glass feature-card">
+        <div class="feature-icon">📋</div>
+        <div class="feature-title">Questionnaire</div>
+        <div class="feature-desc">Traditional psychometric assessment for validation.</div>
+    </a>
+
+    <a href="{{ url_for('view_database') }}" class="glass feature-card" style="border-color: rgba(16, 185, 129, 0.3);">
+        <div class="feature-icon">🗄️</div>
+        <div class="feature-title">History</div>
+        <div class="feature-desc">View past analyses stored in the database.</div>
+    </a>
+</div>
+{% endblock %}

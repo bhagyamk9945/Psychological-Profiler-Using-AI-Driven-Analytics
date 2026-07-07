@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+
+{% block title %}Voice Analysis - AI Profiler{% endblock %}
+
+{% block content %}
+<a href="/" class="back-link">← Back to Home</a>
+
+<div class="glass form-container">
+    <header style="margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-heading); font-size: 2rem; margin-bottom: 0.5rem;">Voice Analysis</h2>
+        <p style="color: var(--text-muted);">Upload an audio file or record live.</p>
+    </header>
+
+    <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; text-align: center;">
+        <button type="button" id="recordBtn" class="btn-primary" style="width: auto; background: var(--secondary);">🎤 Start Recording</button>
+        <button type="button" id="stopBtn" class="btn-primary" style="width: auto; background: #ef4444; display: none;">⏹ Stop & Use</button>
+        <p id="statusMsg" style="margin-top: 0.5rem; color: var(--text-muted); font-size: 0.9em;">Ready to record</p>
+        <audio id="audioPlayback" controls style="display:none; margin-top: 1rem; width: 100%;"></audio>
+    </div>
+
+    <form method="post" action="/voice" enctype="multipart/form-data" id="voiceForm">
+        <div class="input-group">
+            <label for="audio">Audio File (.wav)</label>
+            <input type="file" id="audio" name="audio" accept="audio/*">
+        </div>
+        <button type="submit" class="btn-primary">Analyze Voice</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let mediaRecorder;
+    let audioChunks = [];
+    const recordBtn = document.getElementById('recordBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const statusMsg = document.getElementById('statusMsg');
+    const audioPlayback = document.getElementById('audioPlayback');
+    const fileInput = document.getElementById('audio');
+
+    recordBtn.addEventListener('click', async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            
+            mediaRecorder.start();
+            audioChunks = [];
+
+            mediaRecorder.addEventListener("dataavailable", event => {
+                audioChunks.push(event.data);
+            });
+
+            mediaRecorder.addEventListener("stop", () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                const audioUrl = URL.createObjectURL(audioBlob);
+                audioPlayback.src = audioUrl;
+                audioPlayback.style.display = 'block';
+                
+                // Create a File object to put into the input
+                const file = new File([audioBlob], "live_recording.wav", { type: "audio/wav" });
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                fileInput.files = dataTransfer.files;
+
+                statusMsg.innerText = "Recording captured! Ready to analyze.";
+            });
+
+            recordBtn.style.display = 'none';
+            stopBtn.style.display = 'inline-block';
+            statusMsg.innerText = "Recording...";
+        } catch (err) {
+            alert("Microphone access denied or error: " + err);
+        }
+    });
+
+    stopBtn.addEventListener('click', () => {
+        mediaRecorder.stop();
+        recordBtn.style.display = 'inline-block';
+        stopBtn.style.display = 'none';
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "layout.html" %}
+
+{% block title %}Face Analysis - AI Profiler{% endblock %}
+
+{% block content %}
+<a href="/" class="back-link">← Back to Home</a>
+
+<div class="glass form-container">
+    <header style="margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-heading); font-size: 2rem; margin-bottom: 0.5rem;">Face Analysis</h2>
+        <p style="color: var(--text-muted);">Upload a photo or capture from webcam.</p>
+    </header>
+
+    <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; text-align: center;">
+        <button type="button" id="camBtn" class="btn-primary" style="width: auto; background: var(--secondary);">📷 Open Camera</button>
+        <button type="button" id="snapBtn" class="btn-primary" style="width: auto; display: none;">📸 Capture</button>
+        
+        <div style="position: relative; margin-top: 1rem; min-height: 240px; background: #000; border-radius: 0.5rem; overflow: hidden; display: none;" id="camContainer">
+            <video id="video" autoplay playsinline style="width: 100%; height: auto; transform: scaleX(-1);"></video>
+            <canvas id="canvas" style="display: none;"></canvas>
+            <img id="preview" style="width: 100%; height: auto; display: none;">
+        </div>
+    </div>
+
+    <form method="post" action="/image" enctype="multipart/form-data">
+        <div class="input-group">
+            <label for="image">Image File</label>
+            <input type="file" id="image" name="image" accept="image/*">
+        </div>
+        <button type="submit" class="btn-primary">Analyze Face</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const camBtn = document.getElementById('camBtn');
+    const snapBtn = document.getElementById('snapBtn');
+    const camContainer = document.getElementById('camContainer');
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const preview = document.getElementById('preview');
+    const fileInput = document.getElementById('image');
+    let stream = null;
+
+    camBtn.addEventListener('click', async () => {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+            camContainer.style.display = 'block';
+            video.style.display = 'block';
+            preview.style.display = 'none';
+            camBtn.style.display = 'none';
+            snapBtn.style.display = 'inline-block';
+        } catch (err) {
+            alert("Camera access denied or error: " + err);
+        }
+    });
+
+    snapBtn.addEventListener('click', () => {
+        // Init canvas
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        
+        // Draw video
+        const ctx = canvas.getContext('2d');
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1); // Mirror flip to match video preview
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Convert to Blob
+        canvas.toBlob(blob => {
+            const file = new File([blob], "live_capture.jpg", { type: "image/jpeg" });
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            fileInput.files = dataTransfer.files;
+
+            // Show preview
+            preview.src = URL.createObjectURL(blob);
+            preview.style.display = 'block';
+            video.style.display = 'none';
+            
+            // Stop stream
+            stream.getTracks().forEach(track => track.stop());
+            
+            // UI Reset
+            snapBtn.style.display = 'none';
+            camBtn.style.display = 'inline-block';
+            camBtn.innerText = "📷 Retake";
+        }, 'image/jpeg');
+    });
+</script>
+{% endblock %}

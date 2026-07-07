@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block title %}Error - Psychological Profiler{% endblock %}
+
+{% block content %}
+<div class="glass form-container" style="text-align: center; border-color: rgba(239, 68, 68, 0.5);">
+    <div style="font-size: 4rem; margin-bottom: 1rem;">⚠️</div>
+    <h2 style="font-family: var(--font-heading); color: #fca5a5; margin-bottom: 1rem;">Something went wrong</h2>
+    
+    <div class="result-box" style="margin-bottom: 2rem; color: #fecaca;">
+        {{ error }}
+    </div>
+
+    <a href="javascript:history.back()" class="btn-primary" style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);">Go Back</a>
+</div>
+{% endblock %}

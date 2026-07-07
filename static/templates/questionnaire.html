@@ -1,0 +1,6 @@
+<form method="post" action="/questionnaire">
+{% for i in range(1, 11) %}
+<input type="number" name="q{{ i }}" min="1" max="5" placeholder="Q{{ i }}">
+{% endfor %}
+<button type="submit">Analyze</button>
+</form>

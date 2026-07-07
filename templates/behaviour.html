@@ -1,0 +1,130 @@
+{% extends "layout.html" %}
+
+{% block title %}Behaviour Analysis - AI Profiler{% endblock %}
+
+{% block content %}
+<a href="/" class="back-link">← Back to Home</a>
+
+<div class="glass form-container">
+    <header style="margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-heading); font-size: 2rem; margin-bottom: 0.5rem;">Behavioural Metrics</h2>
+        <p style="color: var(--text-muted);">Perform the live test to measure your interaction patterns.</p>
+    </header>
+
+    <!-- Live Test Area -->
+    <div style="background: rgba(255, 255, 255, 0.05); padding: 1.5rem; border-radius: 0.5rem; margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem; color: var(--secondary);">Live Typing Test</h3>
+        <p id="targetText" style="font-family: 'Inter', monospace; background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 0.5rem; line-height: 1.5; color: #cbd5e1; user-select: none;">The quick brown fox jumps over the lazy dog. AI agents are changing the world.</p>
+        
+        <textarea id="testArea" placeholder="Start typing the text above here..." style="margin-top: 1rem; width: 100%; height: 100px;"></textarea>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+            <div style="background: rgba(0,0,0,0.2); padding: 0.5rem 1rem; border-radius: 0.3rem;">
+                <span style="color: var(--text-muted); font-size: 0.8em;">WPM:</span>
+                <span id="displayWpm" style="font-weight: bold; font-family: monospace;">0</span>
+            </div>
+            <div style="background: rgba(0,0,0,0.2); padding: 0.5rem 1rem; border-radius: 0.3rem;">
+                <span style="color: var(--text-muted); font-size: 0.8em;">Errors:</span>
+                <span id="displayErrors" style="font-weight: bold; font-family: monospace;">0</span>
+            </div>
+            <div style="background: rgba(0,0,0,0.2); padding: 0.5rem 1rem; border-radius: 0.3rem;">
+                <span style="color: var(--text-muted); font-size: 0.8em;">Mouse:</span>
+                <span id="displayMouse" style="font-weight: bold; font-family: monospace;">0</span> px/s
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Form -->
+    <form method="post" action="/behaviour">
+        <div class="input-group">
+            <label for="typing_speed">Measured Typing Speed (WPM)</label>
+            <input type="number" id="typing_speed" step="0.1" name="typing_speed" placeholder="0" readonly required style="opacity: 0.7;">
+        </div>
+
+        <div class="input-group">
+            <label for="error_rate">Measured Error Rate (%)</label>
+            <input type="number" id="error_rate" step="0.1" name="error_rate" placeholder="0" readonly required style="opacity: 0.7;">
+        </div>
+
+        <div class="input-group">
+            <label for="mouse_speed">Measured Mouse Speed (px/s)</label>
+            <input type="number" id="mouse_speed" step="0.1" name="mouse_speed" placeholder="0" readonly required style="opacity: 0.7;">
+        </div>
+
+        <button type="submit" class="btn-primary">Analyze Behaviour</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const targetText = document.getElementById('targetText').innerText;
+    const testArea = document.getElementById('testArea');
+    const inputWpm = document.getElementById('typing_speed');
+    const inputErrors = document.getElementById('error_rate');
+    const inputMouse = document.getElementById('mouse_speed');
+    
+    const displayWpm = document.getElementById('displayWpm');
+    const displayErrors = document.getElementById('displayErrors');
+    const displayMouse = document.getElementById('displayMouse');
+
+    let startTime = null;
+    let totalErrors = 0;
+    
+    // Mouse tracking
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+    let totalDistance = 0;
+    let mouseStartTime = Date.now();
+    let lastMouseTime = Date.now();
+
+    document.addEventListener('mousemove', (e) => {
+        const now = Date.now();
+        const dt = now - lastMouseTime;
+        if (dt > 100) { // Update every 100ms
+            const dx = e.clientX - lastMouseX;
+            const dy = e.clientY - lastMouseY;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            totalDistance += dist;
+            
+            const totalTimeSec = (now - mouseStartTime) / 1000;
+            const speed = totalDistance / (totalTimeSec || 1);
+            
+            inputMouse.value = speed.toFixed(1);
+            displayMouse.innerText = speed.toFixed(1);
+
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+            lastMouseTime = now;
+        }
+    });
+
+    testArea.addEventListener('input', () => {
+        if (!startTime) startTime = Date.now();
+        
+        const typed = testArea.value;
+        const timeElapsedMin = (Date.now() - startTime) / 60000;
+        
+        // Calculate WPM (standard: 5 chars = 1 word)
+        const words = typed.length / 5;
+        const wpm = timeElapsedMin > 0 ? (words / timeElapsedMin) : 0;
+        
+        // Calculate Errors (Levenshtein distance simplified or just char mismatch)
+        let errors = 0;
+        for(let i=0; i < typed.length; i++) {
+            if (i < targetText.length) {
+                if (typed[i] !== targetText[i]) errors++;
+            }
+        }
+        
+        const errorRate = typed.length > 0 ? (errors / typed.length) * 100 : 0;
+
+        // Update inputs
+        inputWpm.value = wpm.toFixed(1);
+        inputErrors.value = errorRate.toFixed(1);
+        
+        displayWpm.innerText = wpm.toFixed(1);
+        displayErrors.innerText = errorRate.toFixed(1);
+    });
+</script>
+{% endblock %}

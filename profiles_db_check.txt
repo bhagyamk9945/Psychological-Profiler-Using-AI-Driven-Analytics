@@ -1,0 +1,12 @@
+Columns in 'profiles' table:
+(0, 'id', 'INTEGER', 1, None, 1)
+(1, 'user_id', 'INTEGER', 0, None, 0)
+(2, 'text_content', 'TEXT', 0, None, 0)
+(3, 'audio_path', 'VARCHAR(255)', 0, None, 0)
+(4, 'image_path', 'VARCHAR(255)', 0, None, 0)
+(5, 'personality_scores', 'JSON', 0, None, 0)
+(6, 'emotions', 'JSON', 0, None, 0)
+(7, 'sentiment', 'VARCHAR(50)', 0, None, 0)
+(8, 'stress_level', 'FLOAT', 0, None, 0)
+(9, 'behavior_metrics', 'JSON', 0, None, 0)
+(10, 'created_at', 'DATETIME', 0, 'CURRENT_TIMESTAMP', 0)
